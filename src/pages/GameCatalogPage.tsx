@@ -7,6 +7,7 @@ import {
   Plus,
   PlusCircle,
   Search,
+  Trash2,
   Trophy,
 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -43,6 +44,7 @@ import { Textarea } from '@/components/ui/textarea'
 import {
   useCreateAchievement,
   useCreateGame,
+  useDeleteGame,
   useGameAchievements,
   useGames,
 } from '@/hooks/useGames'
@@ -50,10 +52,15 @@ import {
   ACHIEVEMENT_TIER_OPTIONS,
   getTierBadgeClass,
 } from '@/lib/achievementHelpers'
+import { isAdminFromToken } from '@/lib/jwtHelpers'
+import { useAuthStore } from '@/stores/authStore'
 import type { AchievementTier } from '@/types/api'
 
 export function GameCatalogPage() {
   const navigate = useNavigate()
+  const accessToken = useAuthStore((state) => state.accessToken)
+  const isAdmin = useMemo(() => isAdminFromToken(accessToken), [accessToken])
+
   const { data: games = [], isLoading: isGamesLoading } = useGames()
 
   const [searchTerm, setSearchTerm] = useState('')
@@ -67,6 +74,9 @@ export function GameCatalogPage() {
   const [gameImageUrl, setGameImageUrl] = useState('')
   const [gameDescription, setGameDescription] = useState('')
 
+  // 공용 게임 삭제 다이얼로그 상태 (관리자 전용)
+  const [isDeleteGameDialogOpen, setIsDeleteGameDialogOpen] = useState(false)
+
   // 새 공용 업적 등록 다이얼로그 상태
   const [isAchievementDialogOpen, setIsAchievementDialogOpen] = useState(false)
   const [achievementTitle, setAchievementTitle] = useState('')
@@ -75,6 +85,7 @@ export function GameCatalogPage() {
     useState<AchievementTier>('Bronze')
 
   const createGameMutation = useCreateGame()
+  const deleteGameMutation = useDeleteGame()
   const createAchievementMutation = useCreateAchievement()
 
   const filteredGames = useMemo(() => {
@@ -135,6 +146,24 @@ export function GameCatalogPage() {
       setIsGameDialogOpen(false)
     } catch (error) {
       toast.error(getApiErrorMessage(error, '게임 등록에 실패했습니다.'))
+    }
+  }
+
+  async function handleDeleteGame() {
+    if (!selectedGame) return
+
+    try {
+      await deleteGameMutation.mutateAsync(selectedGame.id)
+      toast.success(`"${selectedGame.title}" 게임이 카탈로그에서 삭제되었습니다.`)
+      setSelectedGameId(null)
+      setIsDeleteGameDialogOpen(false)
+    } catch (error) {
+      toast.error(
+        getApiErrorMessage(
+          error,
+          '게임 삭제에 실패했습니다. 관리자 권한 또는 연결된 업적 데이터를 확인해 주세요.',
+        ),
+      )
     }
   }
 
@@ -318,15 +347,29 @@ export function GameCatalogPage() {
                     )}
                   </div>
 
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setIsAchievementDialogOpen(true)}
-                    className="shrink-0 gap-1.5"
-                  >
-                    <Plus className="size-3.5" />
-                    <span>새 공용 업적 등록</span>
-                  </Button>
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setIsAchievementDialogOpen(true)}
+                      className="gap-1.5"
+                    >
+                      <Plus className="size-3.5" />
+                      <span>새 공용 업적 등록</span>
+                    </Button>
+
+                    {isAdmin && (
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        onClick={() => setIsDeleteGameDialogOpen(true)}
+                        className="gap-1.5"
+                      >
+                        <Trash2 className="size-3.5" />
+                        <span>게임 삭제</span>
+                      </Button>
+                    )}
+                  </div>
                 </div>
               </CardHeader>
 
@@ -514,6 +557,45 @@ export function GameCatalogPage() {
               </Button>
             </DialogFooter>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* 공용 게임 삭제 확인 다이얼로그 (관리자 전용) */}
+      <Dialog
+        open={isDeleteGameDialogOpen}
+        onOpenChange={setIsDeleteGameDialogOpen}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>공용 게임을 삭제할까요?</DialogTitle>
+            <DialogDescription>
+              {selectedGame
+                ? `"${selectedGame.title}" 게임을 카탈로그에서 영구 삭제합니다. 이 작업은 되돌릴 수 없습니다.`
+                : '선택한 게임을 카탈로그에서 삭제합니다.'}
+            </DialogDescription>
+          </DialogHeader>
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setIsDeleteGameDialogOpen(false)}
+              disabled={deleteGameMutation.isPending}
+            >
+              취소
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={handleDeleteGame}
+              disabled={deleteGameMutation.isPending}
+            >
+              {deleteGameMutation.isPending && (
+                <Loader2 className="mr-1.5 size-4 animate-spin" />
+              )}
+              삭제하기
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
 
