@@ -23,6 +23,7 @@ export interface GameResponse {
   platform: string
   genre: string
   description: string
+  imageUrl: string
 }
 
 export interface CreateGameRequest {
@@ -30,6 +31,7 @@ export interface CreateGameRequest {
   platform: string
   genre: string
   description?: string
+  imageUrl?: string
 }
 
 export interface UpdateGameRequest {
@@ -37,6 +39,7 @@ export interface UpdateGameRequest {
   platform: string
   genre: string
   description?: string
+  imageUrl?: string
 }
 
 // ================= 공용 업적 (Achievements) =================

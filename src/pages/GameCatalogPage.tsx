@@ -64,6 +64,7 @@ export function GameCatalogPage() {
   const [gameTitle, setGameTitle] = useState('')
   const [gamePlatform, setGamePlatform] = useState('')
   const [gameGenre, setGameGenre] = useState('')
+  const [gameImageUrl, setGameImageUrl] = useState('')
   const [gameDescription, setGameDescription] = useState('')
 
   // 새 공용 업적 등록 다이얼로그 상태
@@ -108,6 +109,7 @@ export function GameCatalogPage() {
     const title = gameTitle.trim()
     const platform = gamePlatform.trim()
     const genre = gameGenre.trim()
+    const imageUrl = gameImageUrl.trim()
     const description = gameDescription.trim()
 
     if (!title || !platform || !genre) {
@@ -120,6 +122,7 @@ export function GameCatalogPage() {
         title,
         platform,
         genre,
+        imageUrl: imageUrl || undefined,
         description: description || undefined,
       })
       toast.success(`"${created.title}" 게임이 카탈로그에 등록되었습니다.`)
@@ -127,6 +130,7 @@ export function GameCatalogPage() {
       setGameTitle('')
       setGamePlatform('')
       setGameGenre('')
+      setGameImageUrl('')
       setGameDescription('')
       setIsGameDialogOpen(false)
     } catch (error) {
@@ -280,11 +284,24 @@ export function GameCatalogPage() {
           </CardContent>
         </Card>
 
-        {/* 우측: 선택된 게임의 공용 업적 목록 */}
+        {/* 우측: 선택된 게임의 대표 이미지 및 공용 업적 목록 */}
         <Card className="border-slate-200 bg-white lg:col-span-8">
           {selectedGame ? (
             <>
-              <CardHeader className="pb-4">
+              <CardHeader className="space-y-4 pb-4">
+                {selectedGame.imageUrl && (
+                  <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
+                    <img
+                      src={selectedGame.imageUrl}
+                      alt={selectedGame.title}
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none'
+                      }}
+                      className="h-52 w-full object-cover"
+                    />
+                  </div>
+                )}
+
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
@@ -444,6 +461,29 @@ export function GameCatalogPage() {
                   required
                 />
               </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="game-image-url">대표 이미지 URL (선택)</Label>
+              <Input
+                id="game-image-url"
+                type="url"
+                placeholder="https://shared.fastly.steamstatic.com/..."
+                value={gameImageUrl}
+                onChange={(e) => setGameImageUrl(e.target.value)}
+              />
+              {gameImageUrl.trim() && (
+                <div className="mt-2 overflow-hidden rounded-md border border-slate-200 bg-slate-100">
+                  <img
+                    src={gameImageUrl.trim()}
+                    alt="미리보기"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none'
+                    }}
+                    className="h-32 w-full object-cover"
+                  />
+                </div>
+              )}
             </div>
 
             <div className="space-y-1.5">

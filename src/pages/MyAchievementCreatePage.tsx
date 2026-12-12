@@ -212,6 +212,20 @@ export function MyAchievementCreatePage() {
               </Select>
             </div>
 
+            {/* 선택한 게임 대표 이미지 */}
+            {selectedGame?.imageUrl && (
+              <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
+                <img
+                  src={selectedGame.imageUrl}
+                  alt={selectedGame.title}
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none'
+                  }}
+                  className="h-44 w-full object-cover"
+                />
+              </div>
+            )}
+
             {/* 2. 공용 업적 선택 */}
             <div className="space-y-1.5">
               <Label htmlFor="select-achievement">공용 업적 *</Label>

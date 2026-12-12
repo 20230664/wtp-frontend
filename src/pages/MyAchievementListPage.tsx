@@ -56,10 +56,16 @@ export function MyAchievementListPage() {
     refetch,
   } = useMyAchievements(activeGameId)
 
-  const selectedGameTitle = useMemo(() => {
-    if (selectedGameId === ALL_GAMES_VALUE) return '전체 게임'
-    return games.find((g) => g.id === selectedGameId)?.title ?? '선택한 게임'
+  const selectedGame = useMemo(() => {
+    if (selectedGameId === ALL_GAMES_VALUE) return null
+    return games.find((g) => g.id === selectedGameId) ?? null
   }, [games, selectedGameId])
+
+  const selectedGameTitle = selectedGame
+    ? selectedGame.title
+    : selectedGameId === ALL_GAMES_VALUE
+      ? '전체 게임'
+      : '선택한 게임'
 
   const stats = useMemo(() => {
     const total = achievements.length
@@ -189,6 +195,29 @@ export function MyAchievementListPage() {
           </Select>
         </div>
       </div>
+
+      {/* 게임 필터에서 특정 게임 선택 시 대표 이미지 배너 표시 */}
+      {selectedGame?.imageUrl && (
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+          <img
+            src={selectedGame.imageUrl}
+            alt={selectedGame.title}
+            onError={(e) => {
+              e.currentTarget.style.display = 'none'
+            }}
+            className="h-48 w-full object-cover"
+          />
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-sm">
+            <span className="font-semibold text-slate-900">
+              {selectedGame.title}
+            </span>
+            <div className="flex items-center gap-1.5">
+              <Badge variant="secondary">{selectedGame.platform}</Badge>
+              <Badge variant="outline">{selectedGame.genre}</Badge>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* 목록 본문 */}
       {isLoading ? (
