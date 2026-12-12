@@ -53,7 +53,7 @@ import {
   getTierBadgeClass,
 } from '@/lib/achievementHelpers'
 import { isAdminFromToken } from '@/lib/jwtHelpers'
-import { useAuthStore } from '@/stores/authStore'
+import { useAuthStore } from '@/store/useAuthStore'
 import type { AchievementTier } from '@/types/api'
 
 export function GameCatalogPage() {
