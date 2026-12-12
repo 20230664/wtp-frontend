@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import {
   ArrowLeft,
@@ -46,6 +46,7 @@ import {
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
+import { useGames } from '@/hooks/useGames'
 import {
   useDeleteMyAchievement,
   useMyAchievement,
@@ -71,6 +72,12 @@ export function MyAchievementDetailPage() {
     isError,
     error,
   } = useMyAchievement(id)
+
+  const { data: games = [] } = useGames()
+  const game = useMemo(
+    () => games.find((g) => g.id === item?.gameId) ?? null,
+    [games, item?.gameId],
+  )
 
   const updateMutation = useUpdateMyAchievement()
   const deleteMutation = useDeleteMyAchievement()
@@ -275,6 +282,19 @@ export function MyAchievementDetailPage() {
       {/* 메인 상세 카드 */}
       <Card className="border-slate-200 bg-white shadow-xs">
         <CardHeader className="space-y-3">
+          {game?.imageUrl && (
+            <div className="mb-1 overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
+              <img
+                src={game.imageUrl}
+                alt={game.title}
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none'
+                }}
+                className="h-52 w-full object-cover"
+              />
+            </div>
+          )}
+
           <div className="flex flex-wrap items-center justify-between gap-2">
             <CardDescription className="text-sm font-medium text-slate-600">
               {item.gameTitle}
