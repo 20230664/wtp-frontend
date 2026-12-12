@@ -75,8 +75,13 @@ export function MyAchievementDetailPage() {
 
   const { data: games = [] } = useGames()
   const game = useMemo(
-    () => games.find((g) => g.id === item?.gameId) ?? null,
-    [games, item?.gameId],
+    () =>
+      games.find(
+        (g) =>
+          g.id === item?.gameId ||
+          g.title.trim().toLowerCase() === item?.gameTitle?.trim().toLowerCase(),
+      ) ?? null,
+    [games, item?.gameId, item?.gameTitle],
   )
 
   const updateMutation = useUpdateMyAchievement()
